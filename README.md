@@ -1,0 +1,2 @@
+# NetWatch demo
+Open index.html in a browser. No installation or internet required. This is a local, simulated prototype: data resets on refresh; no backend, real AI, real geolocation, or vehicle integration. For collaboration, upload index.html and README.md to a GitHub repository, invite collaborators in Settings > Collaborators, and use branches and pull requests. Test the demo before presenting. Do not claim the simulated results are real.
