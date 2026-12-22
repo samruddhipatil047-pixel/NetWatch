@@ -1,7 +1,360 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetWatch | Ocean intelligence</title><style>
-*{box-sizing:border-box}body{margin:0;background:#07121e;color:#e7f4fc;font:15px system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:1px solid #28516a;border-radius:9px;padding:10px 14px;background:#112b3e;color:#dff7ff}button:hover{background:#1c4258}button.primary{background:#25d9c1;color:#042923;font-weight:700;border:0}header{height:70px;border-bottom:1px solid #20374a;display:flex;align-items:center;justify-content:space-between;padding:0 5%;gap:12px}.brand{font-weight:800;letter-spacing:1px;font-size:23px}.brand span{color:#29dec8}.tag{font-size:11px;letter-spacing:1.5px;color:#5be3d0;border:1px solid #246456;padding:6px 10px;border-radius:20px}main{max-width:1400px;margin:auto;padding:24px 5% 48px}.hero{position:relative;overflow:hidden;min-height:290px;border:1px solid #24445b;border-radius:20px;background:radial-gradient(ellipse at 80% 70%,#0d4055,#091b2c 55%,#0b1929);display:flex;align-items:center;padding:28px}.hero .copy{z-index:1;max-width:49%}.eyebrow{font-size:11px;letter-spacing:2px;color:#54e3ce;font-weight:700}h1{font-size:clamp(30px,4.5vw,62px);line-height:1.02;margin:12px 0;letter-spacing:-2px}p{color:#a4bacb;line-height:1.55;margin:8px 0 16px}.hero canvas{position:absolute;right:0;top:0;width:52%;height:100%}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.metric,.panel{border:1px solid #203a4d;background:#0c1c2b;border-radius:15px}.metric{padding:16px}.metric small,.muted{color:#94adbf}.metric strong{display:block;font-size:30px;margin-top:4px;color:#dffdf9}.layout{display:grid;grid-template-columns:1.65fr 1fr;gap:14px}.panel{padding:17px;min-width:0}h2{font-size:18px;margin:0 0 10px}#map{height:290px;position:relative;overflow:hidden;border-radius:10px;background:#0a3347}#map svg{width:100%;height:100%;display:block}.maplabel{position:absolute;bottom:8px;left:8px;font-size:11px;background:#07121ecc;padding:5px;border-radius:5px}.case{padding:12px 0;border-bottom:1px solid #203a4d;display:flex;align-items:center;justify-content:space-between;gap:8px}.case:last-child{border:0}.pill{font-size:11px;color:#ffcb82;background:#4b321c;padding:4px 8px;border-radius:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.detail{margin-top:14px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.evidence{background:#092c3b;border:1px solid #28516a;border-radius:12px;min-height:160px;overflow:hidden}.evidence svg{width:100%;height:160px;display:block}.status{color:#5be3d0;font-size:13px}footer{font-size:12px;color:#91a9bc;margin-top:18px}button:focus-visible{outline:2px solid #fff;outline-offset:2px}@media(max-width:700px){.layout,.detail-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.hero{min-height:240px;padding:16px}.hero .copy{max-width:58%}.hero canvas{width:48%}main{padding:14px 3%}.tag{font-size:9px}header{padding:0 3%}}
-</style></head><body><header><div class="brand">◈ Net<span>Watch</span></div><span class="tag">SIMULATION MODE</span></header><main><section class="hero"><div class="copy"><div class="eyebrow">OCEAN INTELLIGENCE</div><h1>Find lost nets.<br>Protect oceans.</h1><p>Survey, review and coordinate ghost-net recovery in one workspace.</p><button class="primary" id="simulate">＋ Simulate survey</button></div><canvas id="globe" aria-label="Animated illustrative ocean globe"></canvas></section><section class="metrics"><div class="metric"><small>Survey vehicles</small><strong id="vehicles">2</strong></div><div class="metric"><small>Observations</small><strong id="observations">0</strong></div><div class="metric"><small>Verified cases</small><strong id="verified">0</strong></div><div class="metric"><small>Recovered</small><strong id="recovered">0</strong></div></section><div class="layout"><section class="panel"><h2>Survey area</h2><p class="muted">Illustrative coastal grid · not a navigation map</p><div id="map"><svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-label="Simulated survey map"><defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#246079" stroke-width=".6"/></pattern><linearGradient id="sea" x2="1" y2="1"><stop stop-color="#082538"/><stop offset="1" stop-color="#11506a"/></linearGradient></defs><rect width="600" height="300" fill="url(#sea)"/><rect width="600" height="300" fill="url(#grid)"/><path d="M480 0L470 28 495 55 461 80 475 110 450 145 468 170 438 200 450 235 425 270 430 300H600V0Z" fill="#274d47" stroke="#62a395" stroke-width="2"/><path d="M70 230L130 170 210 200 275 105 350 135 400 65" fill="none" stroke="#43d9cb" stroke-dasharray="6 5" stroke-width="2"/><g id="pins"></g><text x="15" y="22" fill="#9cd7e4" font-size="12">SURVEY GRID</text></svg><div class="maplabel">Simulated positions · no real survey</div></div></section><section class="panel"><h2>Review queue</h2><p>Choose a case to inspect its evidence and update its status.</p><div id="queue"></div></section></div><section class="panel detail"><h2>Case workspace</h2><div class="detail-grid"><div class="evidence"><svg viewBox="0 0 360 160" aria-label="Illustration of a fishing net on seabed"><defs><linearGradient id="water" x2="0" y2="1"><stop stop-color="#17637c"/><stop offset="1" stop-color="#071f30"/></linearGradient><pattern id="net" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><path d="M0 0L13 13M13 0L0 13" stroke="#b6e7df" stroke-width="1"/></pattern></defs><rect width="360" height="160" fill="url(#water)"/><path d="M0 128Q60 100 125 133T250 124T360 120V160H0Z" fill="#193f47"/><path d="M90 95Q125 35 180 68T280 95L249 130 168 115 100 133Z" fill="url(#net)" stroke="#9edfd5"/><rect x="80" y="49" width="210" height="88" rx="3" fill="none" stroke="#49e8bd" stroke-dasharray="5 3"/><text x="84" y="44" font-size="11" fill="#7dffe1">Illustrative net evidence</text></svg></div><div id="detail"></div></div></section><footer>Prototype only · All survey data, evidence and detection results are simulated. No live vehicle or AI model is connected. Recovery requires professional assessment.</footer></main><script>
-const $=id=>document.getElementById(id);let cases=[{id:1,x:130,y:170,depth:24,status:'Pending review'},{id:2,x:275,y:105,depth:31,status:'Pending review'},{id:3,x:350,y:135,depth:18,status:'Verified'}], selected=1;const states=['Pending review','Verified','Assigned','Recovered','Rejected'];function render(){ $('observations').textContent=cases.length;$('verified').textContent=cases.filter(c=>['Verified','Assigned','Recovered'].includes(c.status)).length;$('recovered').textContent=cases.filter(c=>c.status==='Recovered').length;$('queue').replaceChildren();$('pins').replaceChildren();cases.forEach(c=>{const b=document.createElement('button');b.className='case';b.style.width='100%';b.style.background=c.id===selected?'#163c4d':'transparent';b.style.borderRadius='8px';b.innerHTML='<span>NW-'+String(c.id).padStart(3,'0')+'</span><span class="pill">'+c.status+'</span>';b.onclick=()=>{selected=c.id;render()};$('queue').append(b);const pin=document.createElementNS('http://www.w3.org/2000/svg','circle');pin.setAttribute('cx',c.x);pin.setAttribute('cy',c.y);pin.setAttribute('r',c.id===selected?8:6);pin.setAttribute('fill',c.status==='Recovered'?'#34d399':c.status==='Pending review'?'#ffb454':'#4bbce9');pin.setAttribute('stroke','#fff');pin.style.cursor='pointer';pin.onclick=()=>{selected=c.id;render()};$('pins').append(pin)});const c=cases.find(x=>x.id===selected);$('detail').innerHTML='<div class="eyebrow">CASE NW-'+String(c.id).padStart(3,'0')+'</div><h2>Suspected ghost net</h2><p>Simulated depth: '+c.depth+' m · Source: survey vehicle<br>Status: <span class="status">'+c.status+'</span></p><div class="actions" id="actions"></div>';const next=c.status==='Pending review'?['Verified','Rejected']:c.status==='Verified'?['Assigned']:c.status==='Assigned'?['Recovered']:[];next.forEach(s=>{const b=document.createElement('button');b.textContent=s==='Assigned'?'Assign recovery team':s==='Recovered'?'Mark recovered':s==='Verified'?'Verify case':'Reject case';b.onclick=()=>{c.status=s;render()};$('actions').append(b)})}
-$('simulate').onclick=()=>{let id=cases.length+1;cases.push({id,x:60+(id*47)%340,y:55+(id*31)%180,depth:15+(id*7)%45,status:'Pending review'});selected=id;render()};render();
-const canvas=$('globe'),ctx=canvas.getContext('2d');let angle=0;function draw(){const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const r=Math.min(w*.44,h*.43),cx=w*.51,cy=h*.5;const glow=ctx.createRadialGradient(cx,cy,r*.7,cx,cy,r*1.35);glow.addColorStop(0,'#16b8c000');glow.addColorStop(.55,'#19b6cc44');glow.addColorStop(1,'#16b8c000');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();const g=ctx.createRadialGradient(cx-r*.45,cy-r*.5,0,cx,cy,r*1.3);g.addColorStop(0,'#52c5d5');g.addColorStop(.35,'#16799d');g.addColorStop(.75,'#083c60');g.addColorStop(1,'#061c35');ctx.fillStyle=g;ctx.fillRect(cx-r,cy-r,2*r,2*r);function point(lat,lon){let a=lon+angle;return [cx+r*Math.cos(lat)*Math.sin(a),cy+r*Math.sin(lat),Math.cos(lat)*Math.cos(a)]}function line(points){ctx.beginPath();let active=false;for(const p of points){if(p[2]<0){active=false;continue}if(!active){ctx.moveTo(p[0],p[1]);active=true}else ctx.lineTo(p[0],p[1])}ctx.stroke()}ctx.strokeStyle='#7de6ec55';ctx.lineWidth=.8;for(let lat=-1.2;lat<=1.21;lat+=.2){let pts=[];for(let j=0;j<=180;j++)pts.push(point(lat,j*Math.PI/90));line(pts)}for(let lon=0;lon<Math.PI*2;lon+=Math.PI/12){let pts=[];for(let j=0;j<=90;j++)pts.push(point(-Math.PI/2+j*Math.PI/90,lon));line(pts)}ctx.restore();ctx.strokeStyle='#5fe5e8';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();ctx.save();ctx.translate(cx,cy);ctx.rotate(-.3);ctx.beginPath();ctx.ellipse(0,0,r*1.23,r*.32,0,0,Math.PI*2);ctx.strokeStyle='#45cbd588';ctx.stroke();ctx.restore();angle+=.003;requestAnimationFrame(draw)}draw();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetWatch | Ocean Intelligence</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07121e;color:#e7f4fc;font:15px system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:1px solid #28516a;border-radius:9px;padding:10px 14px;background:#112b3e;color:#dff7ff}
+button:hover{background:#1c4258}
+button:focus-visible{outline:2px solid white;outline-offset:2px}
+button.primary{background:#25d9c1;color:#042923;font-weight:700;border:0}
+header{height:70px;border-bottom:1px solid #20374a;display:flex;align-items:center;justify-content:space-between;padding:0 5%;gap:12px}
+.brand{font-weight:800;letter-spacing:1px;font-size:23px}
+.brand span{color:#29dec8}
+.tag{font-size:11px;letter-spacing:1.5px;color:#5be3d0;border:1px solid #246456;padding:6px 10px;border-radius:20px}
+main{max-width:1400px;margin:auto;padding:24px 5% 48px}
+.hero{position:relative;overflow:hidden;min-height:290px;border:1px solid #24445b;border-radius:20px;background:radial-gradient(ellipse at 80% 70%,#0d4055,#091b2c 55%,#0b1929);display:flex;align-items:center;padding:28px}
+.hero .copy{z-index:1;max-width:49%}
+.eyebrow{font-size:11px;letter-spacing:2px;color:#54e3ce;font-weight:700}
+h1{font-size:clamp(30px,4.5vw,62px);line-height:1.02;margin:12px 0;letter-spacing:-2px}
+p{color:#a4bacb;line-height:1.55;margin:8px 0 16px}
+.hero canvas{position:absolute;right:0;top:0;width:52%;height:100%;pointer-events:none}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.metric,.panel{border:1px solid #203a4d;background:#0c1c2b;border-radius:15px}
+.metric{padding:16px}
+.metric small,.muted{color:#94adbf}
+.metric strong{display:block;font-size:30px;margin-top:4px;color:#dffdf9}
+.layout{display:grid;grid-template-columns:1.65fr 1fr;gap:14px}
+.panel{padding:17px;min-width:0}
+h2{font-size:18px;margin:0 0 10px}
+#map{height:290px;position:relative;overflow:hidden;border-radius:10px;background:#0a3347}
+#map svg{width:100%;height:100%;display:block}
+.maplabel{position:absolute;bottom:8px;left:8px;font-size:11px;background:#07121ecc;padding:5px;border-radius:5px}
+.case{padding:12px 8px;border-bottom:1px solid #203a4d;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;margin:4px 0}
+.case.active{background:#163c4d;border-color:#43d9cb}
+.case-info{display:flex;flex-direction:column;gap:5px}
+.pill,.priority{font-size:11px;padding:4px 8px;border-radius:12px;display:inline-block}
+.pill{color:#bdeaff;background:#17384a}
+.priority.high{color:#ffb4b4;background:#542626}
+.priority.medium{color:#ffcf86;background:#49351c}
+.priority.low{color:#83ebc3;background:#143c32}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.detail{margin-top:14px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.evidence{background:#092c3b;border:1px solid #28516a;border-radius:12px;min-height:160px;overflow:hidden}
+.evidence svg{width:100%;height:160px;display:block}
+.status{color:#5be3d0;font-size:13px}
+footer{font-size:12px;color:#91a9bc;margin-top:18px}
+@media(max-width:700px){
+.layout,.detail-grid{grid-template-columns:1fr}
+.metrics{grid-template-columns:repeat(2,1fr)}
+.hero{min-height:240px;padding:16px}
+.hero .copy{max-width:58%}
+.hero canvas{width:48%}
+main{padding:14px 3%}
+.tag{font-size:9px}
+header{padding:0 3%}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">◈ Net<span>Watch</span></div>
+  <span class="tag">SIMULATION MODE</span>
+</header>
+<main>
+  <section class="hero">
+    <div class="copy">
+      <div class="eyebrow">OCEAN INTELLIGENCE</div>
+      <h1>Find lost nets.<br>Protect oceans.</h1>
+      <p>Survey, review and coordinate ghost-net recovery in one workspace.</p>
+      <button class="primary" id="simulate">＋ Simulate survey</button>
+    </div>
+    <canvas id="globe" aria-label="Animated illustrative globe"></canvas>
+  </section>
+
+  <section class="metrics">
+    <div class="metric"><small>Survey vehicles</small><strong>2</strong></div>
+    <div class="metric"><small>Observations</small><strong id="observations">0</strong></div>
+    <div class="metric"><small>Verified cases</small><strong id="verified">0</strong></div>
+    <div class="metric"><small>Recovered</small><strong id="recovered">0</strong></div>
+  </section>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>Survey area</h2>
+      <p class="muted">Illustrative coastal grid · not a navigation map</p>
+      <div id="map">
+        <svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-label="Simulated survey map">
+          <defs>
+            <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M30 0H0V30" fill="none" stroke="#246079" stroke-width=".6"/>
+            </pattern>
+            <linearGradient id="sea" x2="1" y2="1">
+              <stop stop-color="#082538"/>
+              <stop offset="1" stop-color="#11506a"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="300" fill="url(#sea)"/>
+          <rect width="600" height="300" fill="url(#grid)"/>
+          <path d="M480 0L470 28 495 55 461 80 475 110 450 145 468 170 438 200 450 235 425 270 430 300H600V0Z" fill="#274d47" stroke="#62a395" stroke-width="2"/>
+          <path d="M70 230L130 170 210 200 275 105 350 135 400 65" fill="none" stroke="#43d9cb" stroke-dasharray="6 5" stroke-width="2"/>
+          <g id="pins"></g>
+          <text x="15" y="22" fill="#9cd7e4" font-size="12">SURVEY GRID</text>
+        </svg>
+        <div class="maplabel">Simulated positions · no real survey</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Review queue</h2>
+      <p>Pending cases are sorted by review priority.</p>
+      <p id="urgent" class="muted"></p>
+      <div id="queue"></div>
+    </section>
+  </div>
+
+  <section class="panel detail">
+    <h2>Case workspace</h2>
+    <div class="detail-grid">
+      <div class="evidence">
+        <svg viewBox="0 0 360 160" aria-label="Illustration of a fishing net on seabed">
+          <defs>
+            <linearGradient id="water" x2="0" y2="1">
+              <stop stop-color="#17637c"/>
+              <stop offset="1" stop-color="#071f30"/>
+            </linearGradient>
+            <pattern id="net" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+              <path d="M0 0L13 13M13 0L0 13" stroke="#b6e7df" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="360" height="160" fill="url(#water)"/>
+          <path d="M0 128Q60 100 125 133T250 124T360 120V160H0Z" fill="#193f47"/>
+          <path d="M90 95Q125 35 180 68T280 95L249 130 168 115 100 133Z" fill="url(#net)" stroke="#9edfd5"/>
+          <rect x="80" y="49" width="210" height="88" rx="3" fill="none" stroke="#49e8bd" stroke-dasharray="5 3"/>
+          <text x="84" y="44" font-size="11" fill="#7dffe1">Illustrative net evidence</text>
+        </svg>
+      </div>
+      <div id="detail"></div>
+    </div>
+  </section>
+
+  <footer>
+    Prototype only · All survey data, evidence and detection results are simulated.
+    No live vehicle or AI model is connected.
+    Priority uses a demonstration depth rule only.
+    Recovery requires professional assessment.
+  </footer>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let cases = [
+  {id:1,x:130,y:170,depth:24,status:'Pending review'},
+  {id:2,x:275,y:105,depth:31,status:'Pending review'},
+  {id:3,x:350,y:135,depth:18,status:'Verified'}
+];
+let selected = 1;
+
+function priority(c) {
+  if (c.depth <= 20) return 'High';
+  if (c.depth <= 30) return 'Medium';
+  return 'Low';
+}
+
+function priorityRank(c) {
+  return {High:0, Medium:1, Low:2}[priority(c)];
+}
+
+function caseId(c) {
+  return 'NW-' + String(c.id).padStart(3,'0');
+}
+
+function render() {
+  $('observations').textContent = cases.length;
+  $('verified').textContent = cases.filter(c =>
+    ['Verified','Assigned','Recovered'].includes(c.status)
+  ).length;
+  $('recovered').textContent = cases.filter(c =>
+    c.status === 'Recovered'
+  ).length;
+
+  const urgent = cases.filter(c =>
+    c.status === 'Pending review' && priority(c) === 'High'
+  ).length;
+  $('urgent').textContent = 'High-priority pending cases: ' + urgent;
+
+  $('queue').replaceChildren();
+  $('pins').replaceChildren();
+
+  const sorted = [...cases].sort((a,b) => {
+    const aPending = a.status === 'Pending review';
+    const bPending = b.status === 'Pending review';
+    if (aPending !== bPending) return aPending ? -1 : 1;
+    return priorityRank(a) - priorityRank(b) || a.id - b.id;
+  });
+
+  sorted.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'case' + (c.id === selected ? ' active' : '');
+    b.innerHTML =
+      '<span class="case-info"><b>' + caseId(c) + '</b>' +
+      '<span class="priority ' + priority(c).toLowerCase() + '">' +
+      priority(c) + ' priority</span></span>' +
+      '<span class="pill">' + c.status + '</span>';
+    b.onclick = () => { selected = c.id; render(); };
+    $('queue').append(b);
+
+    const pin = document.createElementNS(
+      'http://www.w3.org/2000/svg','circle'
+    );
+    pin.setAttribute('cx',c.x);
+    pin.setAttribute('cy',c.y);
+    pin.setAttribute('r',c.id === selected ? 8 : 6);
+    pin.setAttribute('fill',
+      c.status === 'Recovered' ? '#34d399' :
+      c.status === 'Pending review' ? '#ffb454' : '#4bbce9'
+    );
+    pin.setAttribute('stroke','#fff');
+    pin.style.cursor = 'pointer';
+    pin.onclick = () => { selected = c.id; render(); };
+    $('pins').append(pin);
+  });
+
+  const c = cases.find(x => x.id === selected);
+  $('detail').innerHTML =
+    '<div class="eyebrow">CASE ' + caseId(c) + '</div>' +
+    '<h2>Suspected ghost net</h2>' +
+    '<p>Simulated depth: ' + c.depth + ' m<br>' +
+    'Source: survey vehicle<br>Status: <span class="status">' +
+    c.status + '</span></p>' +
+    '<span class="priority ' + priority(c).toLowerCase() + '">' +
+    priority(c) + ' review priority</span>' +
+    '<p class="muted">Demo rule: ≤20 m High; 21–30 m Medium; above 30 m Low.</p>' +
+    '<div class="actions" id="actions"></div>';
+
+  const next = c.status === 'Pending review' ? ['Verified','Rejected'] :
+    c.status === 'Verified' ? ['Assigned'] :
+    c.status === 'Assigned' ? ['Recovered'] : [];
+
+  const labels = {
+    Verified:'Verify case',
+    Rejected:'Reject case',
+    Assigned:'Assign recovery team',
+    Recovered:'Mark recovered'
+  };
+
+  next.forEach(s => {
+    const b = document.createElement('button');
+    b.textContent = labels[s];
+    b.onclick = () => { c.status = s; render(); };
+    $('actions').append(b);
+  });
+}
+
+$('simulate').onclick = () => {
+  const id = cases.length + 1;
+  cases.push({
+    id,
+    x:60 + (id*47)%340,
+    y:55 + (id*31)%180,
+    depth:15 + (id*7)%45,
+    status:'Pending review'
+  });
+  selected = id;
+  render();
+};
+render();
+
+const canvas = $('globe');
+const ctx = canvas.getContext('2d');
+let angle = 0;
+
+function draw() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) {
+    requestAnimationFrame(draw);
+    return;
+  }
+  const dpr = Math.min(devicePixelRatio || 1,2);
+  if (canvas.width !== Math.round(w*dpr) ||
+      canvas.height !== Math.round(h*dpr)) {
+    canvas.width = Math.round(w*dpr);
+    canvas.height = Math.round(h*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  const r = Math.min(w*.44,h*.43), cx = w*.51, cy = h*.5;
+  const glow = ctx.createRadialGradient(cx,cy,r*.7,cx,cy,r*1.35);
+  glow.addColorStop(0,'#16b8c000');
+  glow.addColorStop(.55,'#19b6cc44');
+  glow.addColorStop(1,'#16b8c000');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0,0,w,h);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.clip();
+  const g = ctx.createRadialGradient(cx-r*.45,cy-r*.5,0,cx,cy,r*1.3);
+  g.addColorStop(0,'#52c5d5');
+  g.addColorStop(.35,'#16799d');
+  g.addColorStop(.75,'#083c60');
+  g.addColorStop(1,'#061c35');
+  ctx.fillStyle = g;
+  ctx.fillRect(cx-r,cy-r,2*r,2*r);
+
+  function point(lat,lon) {
+    const a = lon + angle;
+    return [
+      cx+r*Math.cos(lat)*Math.sin(a),
+      cy+r*Math.sin(lat),
+      Math.cos(lat)*Math.cos(a)
+    ];
+  }
+  function line(points) {
+    ctx.beginPath();
+    let active = false;
+    for (const p of points) {
+      if (p[2] < 0) { active = false; continue; }
+      if (!active) { ctx.moveTo(p[0],p[1]); active = true; }
+      else ctx.lineTo(p[0],p[1]);
+    }
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#7de6ec55';
+  ctx.lineWidth = .8;
+  for (let lat=-1.2; lat<=1.21; lat+=.2) {
+    const pts=[];
+    for (let j=0;j<=180;j++) pts.push(point(lat,j*Math.PI/90));
+    line(pts);
+  }
+  for (let lon=0;lon<Math.PI*2;lon+=Math.PI/12) {
+    const pts=[];
+    for (let j=0;j<=90;j++) pts.push(point(-Math.PI/2+j*Math.PI/90,lon));
+    line(pts);
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#5fe5e8';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(-.3);
+  ctx.beginPath();
+  ctx.ellipse(0,0,r*1.23,r*.32,0,0,Math.PI*2);
+  ctx.strokeStyle = '#45cbd588';
+  ctx.stroke();
+  ctx.restore();
+  angle += .003;
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
