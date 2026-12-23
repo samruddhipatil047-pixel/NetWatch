@@ -1502,5 +1502,233 @@ function guide(){
 /* START APPLICATION */
 render();
 </script>
+
+<!-- NETWATCH HACKATHON MVP ENHANCEMENTS -->
+<style>
+  .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:12px;color:var(--muted);font-weight:600}
+  .field input,.field select,.field textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #31536c;background:#061530;color:var(--text);font:inherit}
+  .field textarea{min-height:90px;resize:vertical}
+  .action-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .table-wrap{overflow:auto}
+  .data-table{width:100%;border-collapse:collapse;min-width:680px}
+  .data-table th,.data-table td{padding:11px;text-align:left;border-bottom:1px solid var(--line);font-size:12px}
+  .data-table th{color:var(--cyan);font-weight:700}
+  .metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .metric{padding:12px;border:1px solid var(--line);border-radius:12px;background:#06152a}
+  .metric b{display:block;font-size:22px;color:var(--cyan)}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:3px 9px;font-size:11px}
+  .hint{padding:12px;border-left:3px solid var(--cyan);background:#35e7ff0c;color:var(--muted);border-radius:7px;font-size:12px}
+  .zone-card{padding:13px;border:1px solid var(--line);border-radius:12px;background:#07182d;margin:9px 0}
+  .zone-card h3{display:flex;justify-content:space-between;gap:10px}
+  .bar-track{height:8px;border-radius:9px;background:#142a40;overflow:hidden;margin:8px 0}
+  .bar-fill{height:100%;background:linear-gradient(90deg,#35e7ff,#448aff);border-radius:9px}
+  .status-select{max-width:180px}
+  @media(max-width:650px){.form-grid,.metric-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+<script>
+/* Additive MVP layer: keeps the original NetWatch globe, gallery and 3D explorer. */
+(function(){
+  const STORE_KEY="netwatch-user-reports-v2";
+  const PLAN_KEY="netwatch-missions-v2";
+  const safeParse=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch(e){return fallback}};
+  const userReports=safeParse(STORE_KEY,[]);
+  const missions=safeParse(PLAN_KEY,[]);
+  const originalRender=render;
+
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const allReports=()=>records.concat(userReports);
+  const fmt=(n,d=2)=>Number(n).toFixed(d);
+  const priorityFor=(risk)=>risk==="High"?"High":risk==="Medium"?"Medium":"Low";
+
+  // Extend the navigation without replacing the original modules.
+  const nav=document.getElementById("nav");
+  if(nav && !nav.querySelector('[data-page="Submit report"]')){
+    const b=document.createElement("button");
+    b.dataset.page="Submit report";
+    b.innerHTML='<span class="nav-icon">＋</span> Submit report';
+    nav.insertBefore(b,nav.querySelector('[data-page="Reports"]'));
+  }
+
+  function saveReports(){localStorage.setItem(STORE_KEY,JSON.stringify(userReports))}
+  function saveMissions(){localStorage.setItem(PLAN_KEY,JSON.stringify(missions))}
+  function newId(){return "NW-"+String(Date.now()).slice(-7)}
+
+  function reportFormPage(){
+    return `
+      <div class="eyebrow">Community observation intake</div>
+      <h1>Submit a Lost-Net Report</h1>
+      <p class="muted">Create a structured observation. Uploaded files and records remain in this browser in this prototype.</p>
+      <section class="panel">
+        <form id="netReportForm">
+          <div class="form-grid">
+            <div class="field"><label for="reporter">Reporter / organization *</label><input id="reporter" required maxlength="80" placeholder="Name or organization"></div>
+            <div class="field"><label for="gear">Gear type *</label><select id="gear" required><option value="">Select gear type</option><option>Gillnet</option><option>Trawl net</option><option>Longline</option><option>Fishing line / rope</option><option>Unknown fishing gear</option></select></div>
+            <div class="field"><label for="latitude">Latitude *</label><input id="latitude" type="number" min="-90" max="90" step="any" required placeholder="e.g. 15.15"></div>
+            <div class="field"><label for="longitude">Longitude *</label><input id="longitude" type="number" min="-180" max="180" step="any" required placeholder="e.g. 73.55"></div>
+            <div class="field"><label for="lostAt">Date / time observed *</label><input id="lostAt" type="datetime-local" required></div>
+            <div class="field"><label for="depth">Estimated depth (metres)</label><input id="depth" type="number" min="0" max="11000" step="any" placeholder="Unknown if not known"></div>
+            <div class="field"><label for="risk">Initial ecological risk</label><select id="risk"><option>Medium</option><option>High</option><option>Low</option></select></div>
+            <div class="field"><label for="image">Evidence image (optional)</label><input id="image" type="file" accept="image/*"></div>
+            <div class="field full"><label for="notes">Observation notes</label><textarea id="notes" maxlength="1000" placeholder="Describe visible gear, nearby wildlife, sea conditions, and how the location was recorded."></textarea></div>
+          </div>
+          <p class="hint">Location accuracy matters. Enter coordinates from a known GPS/device source. GPS does not work underwater; do not treat an estimated underwater position as an exact fix.</p>
+          <div class="action-row"><button class="primary" type="submit">Create report</button><button type="reset">Clear form</button></div>
+        </form>
+      </section>
+      <section class="panel"><h2>Recently submitted reports</h2>${userReports.length?userReports.slice().reverse().slice(0,5).map(r=>`<div class="kv"><span><b>${esc(r.id)}</b><br><small>${esc(r.gear)} · ${esc(r.place)}</small></span><span class="pill">${esc(r.status)}</span></div>`).join(""):'<p class="muted">No community reports submitted in this browser yet.</p>'}</section>
+    `;
+  }
+
+  function userReportsTable(){
+    if(!userReports.length)return '<p class="muted">No user-submitted reports yet. Use “Submit report” to create one.</p>';
+    return `<div class="table-wrap"><table class="data-table"><thead><tr><th>Report</th><th>Gear / Location</th><th>Coordinates</th><th>Risk</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      ${userReports.slice().reverse().map(r=>`<tr><td><b>${esc(r.id)}</b><br><small>${esc(r.reporter)}</small></td><td>${esc(r.gear)}<br><small>${esc(r.createdAt)}</small></td><td>${fmt(r.lat,4)}, ${fmt(r.lon,4)}</td><td><span class="risk ${r.risk==="Medium"?"medium":r.risk==="Low"?"low":""}">${esc(r.risk)}</span></td><td><select class="status-select" onchange="NetWatchMVP.setReportStatus('${esc(r.id)}',this.value)">${["Submitted","Under review","Inspection required","Verified","Rejected","Recovery planned","Recovered"].map(s=>`<option ${r.status===s?"selected":""}>${s}</option>`).join("")}</select></td><td><button onclick="NetWatchMVP.focusReport('${esc(r.id)}')">View</button></td></tr>`).join("")}
+    </tbody></table></div>`;
+  }
+
+  function enhancedReportsPage(){
+    const r=records[selected]||records[0];
+    return `<div class="eyebrow">Evidence & observation database</div><h1>Reports</h1>
+      <p class="muted">Demonstration records and community-submitted records are clearly separated.</p>
+      <section class="panel"><div class="bar"><h2>Built-in demonstration records</h2><div class="action-row"><button class="primary" onclick="downloadReport()">Export selected JSON</button><button onclick="downloadCSV()">Export demo CSV</button></div></div>${selector()}${detail(r)}</section>
+      <section class="panel"><div class="bar"><h2>Community-submitted reports</h2><span class="pill">${userReports.length} saved in this browser</span></div>${userReportsTable()}<div class="action-row"><button class="primary" onclick="go('Submit report')">＋ New report</button><button onclick="NetWatchMVP.exportAll()">Export all reports JSON</button></div></section>
+      <p class="hint">Status changes are saved locally in this browser only. Multi-user sharing requires a backend database and authentication.</p>`;
+  }
+
+  function enhancedPlannerPage(){
+    const r=records[selected]||records[0];
+    return `<div class="eyebrow">Search-zone prioritization</div><h1>Recovery Planner</h1>
+      <section class="panel">
+        <h2>Build a proposed search plan</h2>
+        <p class="muted">A transparent planning heuristic ranks candidate areas. It is not a validated navigation or recovery route.</p>
+        <div class="form-grid">
+          <div class="field"><label for="planLat">Last known latitude</label><input id="planLat" type="number" step="any" value="${r.lat}"></div>
+          <div class="field"><label for="planLon">Last known longitude</label><input id="planLon" type="number" step="any" value="${r.lon}"></div>
+          <div class="field"><label for="hoursSince">Hours since last known position</label><input id="hoursSince" type="number" min="0" max="720" value="24"></div>
+          <div class="field"><label for="searchHours">Team availability (hours)</label><input id="searchHours" type="number" min="1" max="24" value="6"></div>
+          <div class="field"><label for="gearType">Gear profile</label><select id="gearType"><option value="0.8">Surface / floating gear</option><option value="0.45" selected>Partially submerged gear</option><option value="0.2">Heavy / likely submerged gear</option><option value="0.35">Unknown gear behaviour</option></select></div>
+          <div class="field"><label for="teamSelect">Assigned team / vehicle</label><select id="teamSelect"><option>ROV-01 / Team Alpha</option><option>ROV-02 / Team Bravo</option><option>AUV-03 / Team Charlie</option><option>Manual inspection team</option></select></div>
+        </div>
+        <div class="action-row"><button class="primary" onclick="NetWatchMVP.generatePlan()">Generate ranked zones</button></div>
+        <div id="planOutput" style="margin-top:16px"></div>
+      </section>
+      <section class="panel"><h2>Saved mission plans</h2>${missions.length?missions.slice().reverse().map(m=>`<div class="kv"><span><b>${esc(m.id)}</b><br><small>${esc(m.team)} · ${esc(m.createdAt)}</small></span><span class="pill">${esc(m.status)}</span></div>`).join(""):'<p class="muted">No mission plans saved yet.</p>'}</section>
+      <p class="hint">Important: this is a simple illustrative search-area prioritization method, not an ocean-current forecast. Use the Drift forecast module for the prototype particle model. Do not use this output for real vessel navigation or underwater recovery decisions.</p>`;
+  }
+
+  function bindReportForm(){
+    const form=document.getElementById("netReportForm");
+    if(!form)return;
+    form.addEventListener("submit",async e=>{
+      e.preventDefault();
+      const lat=Number(document.getElementById("latitude").value),lon=Number(document.getElementById("longitude").value);
+      if(!Number.isFinite(lat)||lat < -90||lat > 90||!Number.isFinite(lon)||lon < -180||lon > 180){toast("Enter valid latitude and longitude.");return}
+      const file=document.getElementById("image").files[0];
+      let imageData="";
+      if(file){
+        if(file.size>2*1024*1024){toast("Please use an image smaller than 2 MB.");return}
+        imageData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
+      }
+      const report={
+        id:newId(),reporter:document.getElementById("reporter").value.trim(),
+        gear:document.getElementById("gear").value,lat,lon,
+        lostAt:document.getElementById("lostAt").value,
+        depth:document.getElementById("depth").value?Number(document.getElementById("depth").value):null,
+        risk:document.getElementById("risk").value,
+        notes:document.getElementById("notes").value.trim(),
+        image:imageData,createdAt:new Date().toLocaleString(),status:"Submitted",
+        place:`${lat.toFixed(3)}, ${lon.toFixed(3)}`,source:"Community submission"
+      };
+      userReports.push(report);saveReports();
+      toast("Report "+report.id+" created.");
+      page="Reports";render();window.scrollTo(0,0);
+    });
+  }
+
+  function generatePlan(){
+    const lat=Number(document.getElementById("planLat").value),lon=Number(document.getElementById("planLon").value);
+    const hours=Math.max(0,Number(document.getElementById("hoursSince").value)||0);
+    const available=Math.max(1,Number(document.getElementById("searchHours").value)||1);
+    const profile=Number(document.getElementById("gearType").value);
+    const team=document.getElementById("teamSelect").value;
+    if(!Number.isFinite(lat)||lat < -90||lat > 90||!Number.isFinite(lon)||lon < -180||lon > 180){toast("Enter valid coordinates.");return}
+    // Illustrative zones expand with elapsed time and gear drift susceptibility.
+    const radius=Math.min(1.8,0.08+hours/720*1.2*profile);
+    const offsets=[[0,0],[.55,.25],[-.55,.25],[.25,-.55],[-.25,-.55],[.85,-.5],[-.85,.5]];
+    const zones=offsets.map((o,i)=>{
+      const distance=Math.hypot(o[0],o[1]);
+      const score=Math.max(12,Math.round(96-distance*38-(i?i*2:0)));
+      return {name:"Zone "+String.fromCharCode(65+i),lat:Math.max(-89.9,Math.min(89.9,lat+o[0]*radius)),lon:((lon+o[1]*radius+540)%360)-180,score,estimatedHours:Math.max(.5,Math.round((available*(.18+i*.08))*10)/10)};
+    }).sort((a,b)=>b.score-a.score);
+    const id="MS-"+String(Date.now()).slice(-7);
+    const mission={id,team,createdAt:new Date().toLocaleString(),status:"Proposed",lat,lon,hoursSince:hours,availableHours:available,zones};
+    missions.push(mission);saveMissions();
+    const output=document.getElementById("planOutput");
+    output.innerHTML=`<div class="hint">Generated ${zones.length} illustrative candidate zones. Priority scores are heuristic demo scores, not probabilities or validated predictions.</div>
+      <div class="metric-grid" style="margin-top:12px"><div class="metric"><small>Mission ID</small><b style="font-size:16px">${id}</b></div><div class="metric"><small>Assigned resource</small><b style="font-size:14px">${esc(team)}</b></div><div class="metric"><small>Availability</small><b>${available}h</b></div></div>
+      ${zones.map(z=>`<div class="zone-card"><h3>${z.name}<span class="pill">Priority score ${z.score}/100</span></h3><div class="bar-track"><div class="bar-fill" style="width:${z.score}%"></div></div><small>Candidate centre: ${z.lat.toFixed(4)}, ${z.lon.toFixed(4)} · Suggested allocation: ${z.estimatedHours} h</small></div>`).join("")}
+      <button onclick="NetWatchMVP.exportMission('${id}')">Export mission JSON</button>`;
+    toast("Proposed mission "+id+" saved.");
+  }
+
+  function setReportStatus(id,status){
+    const r=userReports.find(x=>x.id===id);if(!r)return;
+    r.status=status;saveReports();toast(id+" status updated.");
+  }
+  function focusReport(id){
+    const r=userReports.find(x=>x.id===id);if(!r)return;
+    modal.showModal();
+    document.getElementById("modalTitle").textContent=r.id+" · Community report";
+    document.getElementById("modalBody").innerHTML=`<div class="kv">Reporter<b>${esc(r.reporter)}</b></div><div class="kv">Gear<b>${esc(r.gear)}</b></div><div class="kv">Coordinates<b>${fmt(r.lat,5)}, ${fmt(r.lon,5)}</b></div><div class="kv">Observed<b>${esc(r.lostAt)}</b></div><div class="kv">Risk<b>${esc(r.risk)}</b></div><div class="kv">Status<b>${esc(r.status)}</b></div><p>${esc(r.notes||"No notes supplied.")}</p>${r.image?`<img src="${r.image}" alt="User submitted evidence" style="max-width:100%;border-radius:10px">`:"<p class='muted'>No image attached.</p>"}`;
+  }
+  function exportAll(){download("netwatch-all-reports.json",JSON.stringify({demoRecords:records,communityReports:userReports},null,2),"application/json")}
+  function exportMission(id){const m=missions.find(x=>x.id===id);if(m)download(id+".json",JSON.stringify(m,null,2),"application/json")}
+  function focusReportMap(id){const r=userReports.find(x=>x.id===id);if(!r)return;focusReport(id)}
+  window.NetWatchMVP={generatePlan,setReportStatus,focusReport,exportAll,exportMission,focusReportMap};
+
+  // Extend render while preserving all original visual modules and 3D initializers.
+  window.render=function(){
+    originalRender();
+    if(page==="Submit report")bindReportForm();
+  };
+  // Replace the two pages with functional versions.
+  const oldPlanner=plannerPage;
+  window.plannerPage=enhancedPlannerPage;
+  window.reportsPage=enhancedReportsPage;
+
+  // render() closes over the original function declarations, so patch its page registry
+  // through the original renderer's output on those two routes by wrapping the main render.
+  const baseRender=window.render;
+  window.render=function(){
+    if(page==="Reports"||page==="Recovery planner"){
+      disposeGlobe();stopDrift();driftJob++;
+      if(scene3d){scene3d();scene3d=null}
+      document.querySelectorAll("[data-page]").forEach(b=>{b.classList.toggle("active",b.dataset.page===page);b.setAttribute("aria-current",b.dataset.page===page?"page":"false")});
+      main.innerHTML=(page==="Reports"?enhancedReportsPage():enhancedPlannerPage())+`<footer>NetWatch · Hackathon prototype · Local browser storage · No live ocean sensors connected.</footer>`;
+    }else if(page==="Submit report"){
+      disposeGlobe();stopDrift();driftJob++;
+      if(scene3d){scene3d();scene3d=null}
+      document.querySelectorAll("[data-page]").forEach(b=>{b.classList.toggle("active",b.dataset.page===page);b.setAttribute("aria-current",b.dataset.page===page?"page":"false")});
+      main.innerHTML=reportFormPage()+`<footer>NetWatch · Hackathon prototype · Reports stored in this browser.</footer>`;
+      bindReportForm();
+    }else{
+      baseRender();
+    }
+  };
+  // Replace the original navigation click handlers with a single delegated handler.
+  nav.addEventListener("click",e=>{
+    const b=e.target.closest("button[data-page]");if(!b)return;
+    e.preventDefault();e.stopPropagation();
+    page=b.dataset.page;if(page==="Gallery")galleryFilter="all";
+    render();window.scrollTo(0,0);
+  },true);
+  // Re-render through enhanced routes on initial load.
+  render();
+})();
+</script>
+
 </body>
 </html>
